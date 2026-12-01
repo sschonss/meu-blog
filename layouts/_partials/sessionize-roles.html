@@ -5,8 +5,8 @@
   profile still has them inside "events".
   Returns dict "talks" "organized".
 */ -}}
-{{- $skip := site.Data.sessionize_overrides.organizer | default slice -}}
-{{- $data := site.Data.sessionize | default dict -}}
+{{- $skip := hugo.Data.sessionize_overrides.organizer | default slice -}}
+{{- $data := hugo.Data.sessionize | default dict -}}
 {{- $talks := slice -}}
 {{- $organized := slice -}}
 {{- $seen := dict -}}
