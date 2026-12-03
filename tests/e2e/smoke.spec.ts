@@ -156,6 +156,22 @@ for (const pageInfo of [
   });
 }
 
+// Local calendar date n days from today, in the Sessionize format
+// (YYYY-MM-DDT00:00:00Z). The page JS reads only the date part and compares
+// it to local today. Home and talks show an event when its end date is today
+// or later: there is no max window, and home hides year-long 1 Jan-31 Dec
+// entries. Relative dates keep this fixture from expiring the way 2026-12-01
+// and 2026-12-02 did.
+function daysFromNow(n: number): string {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + n);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}T00:00:00Z`;
+}
+
 test('atualização ao vivo ignora DevParaná Conference na lista de palestras e na home', async ({ page }) => {
   const payload = {
     speaker: { tagline: 'Senior Software Engineer @ PicPay' },
@@ -164,16 +180,16 @@ test('atualização ao vivo ignora DevParaná Conference na lista de palestras e
       {
         id: 1019933,
         name: 'DevParaná Conference 2026',
-        eventStartDate: '2026-12-01T00:00:00Z',
-        eventEndDate: '2026-12-01T00:00:00Z',
+        eventStartDate: daysFromNow(30),
+        eventEndDate: daysFromNow(30),
         location: 'Maringá, Brazil',
         website: 'https://devpr.org',
       },
       {
         id: 1019926,
         name: 'PHP Conference Brasil 2026',
-        eventStartDate: '2026-12-02T00:00:00Z',
-        eventEndDate: '2026-12-02T00:00:00Z',
+        eventStartDate: daysFromNow(31),
+        eventEndDate: daysFromNow(31),
         location: 'Maringá, Brazil',
         website: 'https://phpconference.com.br/',
       },
