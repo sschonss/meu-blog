@@ -3,14 +3,14 @@
 {{- $page := . -}}
 {{- $key := partial "post-key.html" . -}}
 {{- $talks := slice -}}
-{{- range $id, $entry := site.Data.talk_articles | default dict -}}
+{{- range $id, $entry := hugo.Data.talk_articles | default dict -}}
   {{- $match := in ($entry.posts | default slice) $key -}}
   {{- with $entry.series_from -}}
     {{- $rel := partial "talk-articles.html" $id -}}
     {{- with $rel.series }}{{ range $page.GetTerms "series" }}{{ if eq .RelPermalink $rel.series.RelPermalink }}{{ $match = true }}{{ end }}{{ end }}{{ end -}}
   {{- end -}}
   {{- if $match -}}
-    {{- range site.Data.sessionize.sessions }}{{ if eq (string .id) (string $id) }}{{ $talks = $talks | append . }}{{ end }}{{ end -}}
+    {{- range hugo.Data.sessionize.sessions }}{{ if eq (string .id) (string $id) }}{{ $talks = $talks | append . }}{{ end }}{{ end -}}
   {{- end -}}
 {{- end -}}
 {{- with $talks }}

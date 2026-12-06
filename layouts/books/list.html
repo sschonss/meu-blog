@@ -1,7 +1,7 @@
 {{ define "main" }}
 {{ partial "sidebar.html" (dict "context" . "disableSidebar" true) }}{{/* mobile menu (hamburger) */}}
 {{- $pt := eq site.Language.Lang "pt-br" -}}
-{{- $books := site.Data.books.books | default slice -}}
+{{- $books := hugo.Data.books.books | default slice -}}
 <div class="profile-page books-page">
   <header class="profile-header"><p class="profile-kicker">{{ i18n "booksKicker" }}</p><h1>{{ .Title }}</h1><p>{{ .Description }}</p></header>
   <section class="profile-section" aria-labelledby="books-list-title">

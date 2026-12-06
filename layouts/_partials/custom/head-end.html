@@ -18,7 +18,7 @@
 {{- end }}{{ end }}
 
 {{- /* Structured data (JSON-LD). */ -}}
-{{- $speaker := site.Data.sessionize.speaker | default dict -}}
+{{- $speaker := hugo.Data.sessionize.speaker | default dict -}}
 {{- $person := dict
   "@type" "Person"
   "name" "Luiz Schons"

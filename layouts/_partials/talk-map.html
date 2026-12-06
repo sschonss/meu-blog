@@ -6,8 +6,8 @@
   Static inline SVG: no tiles, no scripts, no third-party requests.
 */ -}}
 {{- $pt := eq site.Language.Lang "pt-br" -}}
-{{- $known := site.Data.talk_locations | default dict -}}
-{{- $map := site.Data.brazil_map -}}
+{{- $known := hugo.Data.talk_locations | default dict -}}
+{{- $map := hugo.Data.brazil_map -}}
 {{- $p := $map.projection -}}
 
 {{- /* Group events by location: one entry per city, in the order of the most events. */ -}}

@@ -14,7 +14,7 @@
 {{- $strings := dict
   "months" (cond $pt (slice "jan" "fev" "mar" "abr" "mai" "jun" "jul" "ago" "set" "out" "nov" "dez") (slice "Jan" "Feb" "Mar" "Apr" "May" "Jun" "Jul" "Aug" "Sep" "Oct" "Nov" "Dec"))
   "lang" site.Language.Lang
-  "organizerIds" (site.Data.sessionize_overrides.organizer | default slice)
+  "organizerIds" (hugo.Data.sessionize_overrides.organizer | default slice)
 -}}
 <section class="home-events" data-home-events{{ if not $next }} hidden{{ end }}>
   <div class="home-section-title"><h2>{{ i18n "whereToFindMe" }}</h2><a href="{{ "speakers/" | relLangURL }}">{{ i18n "allTalks" }} <span>→</span></a></div>
