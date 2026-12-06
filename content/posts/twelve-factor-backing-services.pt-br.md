@@ -1,6 +1,6 @@
 ---
 title: '12 fatores: trocar o banco sem mudar o código'
-date: 2026-12-06
+date: 2026-12-07
 description: 'Fator IV da série Doze fatores na prática: por que o banco, o cache e a fila são recursos anexados, trocados só com uma mudança na configuração, num app PHP.'
 translationKey: twelve-factor-backing-services
 series: ['Doze fatores na prática']
