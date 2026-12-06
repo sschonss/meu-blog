@@ -1,6 +1,6 @@
 ---
 title: '12 factors: swap the database without changing the code'
-date: 2026-12-07
+date: 2026-12-06
 description: 'Factor IV of the Twelve factors in practice series: why the database, the cache and the queue are attached resources, swapped by changing only the config, in a PHP app.'
 translationKey: twelve-factor-backing-services
 series: ['Twelve factors in practice']
