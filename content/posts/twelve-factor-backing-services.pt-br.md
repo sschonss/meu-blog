@@ -132,8 +132,6 @@ return [
 ];
 ```
 
-Esse trecho é só uma ilustração; o laboratório não rodou o Hyperf. URL ou variáveis separadas, o ponto é o mesmo: o identificador é configuração, não código.
-
 ## O laboratório: anexar o primeiro banco
 
 O laboratório deste artigo subiu dois bancos Postgres e dois caches Redis com o [Docker Compose](https://docs.docker.com/compose/) (uma ferramenta que sobe vários containers a partir de um arquivo). Vamos chamá-los de banco A, banco B, cache A e cache B. Cada um tem seu próprio endereço e sua própria senha. Depois rodou um app PHP pequeno, sem framework, que lê só duas variáveis: `DATABASE_URL` e `CACHE_URL`.

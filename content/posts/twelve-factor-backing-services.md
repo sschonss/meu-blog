@@ -132,8 +132,6 @@ return [
 ];
 ```
 
-This snippet is only an illustration; the lab did not run Hyperf. URL or split variables, the point is the same: the handle is config, not code.
-
 ## The lab: attach the first database
 
 The lab for this article started two Postgres databases and two Redis caches with [Docker Compose](https://docs.docker.com/compose/) (a tool that starts several containers from one file). Call them database A, database B, cache A and cache B. Each one has its own address and its own password. Then it ran a small PHP app, with no framework, that reads only two variables: `DATABASE_URL` and `CACHE_URL`.
