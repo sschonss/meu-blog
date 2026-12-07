@@ -1,7 +1,7 @@
 ---
 title: 'Curated memory or immutable log? What agent memory can learn from a ledger'
 date: 2026-12-08
-description: 'A new study says agents that search their own raw event log match or beat specialised memory systems. Why that sounds familiar to anyone who works with payments, and where curated memory still wins.'
+description: 'A new study says agents that search their own raw event log match or beat specialized memory systems. Why that sounds familiar to anyone who works with payments, and where curated memory still wins.'
 translationKey: agent-memory-as-a-ledger
 tags: ['AI', 'Architecture']
 ---
@@ -44,14 +44,14 @@ The title refers to a famous essay, [The Bitter Lesson](http://www.incompleteide
 
 The setup was deliberately simple. No step to extract facts, no step to consolidate them later. The agent's history was kept as an event log in [SQLite](https://www.sqlite.org/), and the agent got tools to search it with full-text search ([FTS5](https://www.sqlite.org/fts5.html)) and to run read-only SQL queries on it. That was the whole memory system.
 
-They compared it with specialised memory systems on five public memory benchmarks. Some of the results reported in the article:
+They compared it with specialized memory systems on five public memory benchmarks. Some of the results reported in the article:
 
-- On DolphinBench (600 tasks), the raw log approach scored **85.7% at a cost of $4.73**. A specialised memory system scored 84.0% at $11.84, and [Mem0](https://mem0.ai/), a popular memory layer for agents, scored 70.7% at $96.21.
+- On DolphinBench (600 tasks), the raw log approach scored **85.7% at a cost of $4.73**. A specialized memory system scored 84.0% at $11.84, and [Mem0](https://mem0.ai/), a popular memory layer for agents, scored 70.7% at $96.21.
 - On LongMemEval V1 it led with 94.6% and 92.2% on the two sizes tested. On LongMemEval V2 it did not win: 79.8%, close behind another system at 81.2% that also searches raw transcripts.
 - Results improved with stronger models. The bigger the history, the bigger the gain: on the largest test (10 million tokens of conversation), moving to a stronger model went from 53.2% to 67.0%. The article explains that stronger models write better SQL queries.
 - On a benchmark about learning across sessions, the raw log roughly doubled the score of an agent with no memory. Adding a "wiki" that the agent rewrites between tasks helped smaller models, but the gain disappeared on the strongest models.
 
-The author's summary is that searching the raw log "beats or matches" specialised systems in all major memory benchmarks and scales with model intelligence.
+The author's summary is that searching the raw log "beats or matches" specialized systems in all major memory benchmarks and scales with model intelligence.
 
 Two notes of caution, for honesty. Some of the competitor numbers in the charts are self-reported by those vendors, and the study was published by a company that sells benchmarking for memory systems. Also, the design proposed at the end of the article was not implemented or measured there; the author says that is for a future essay. Worth reading the original before quoting the numbers.
 

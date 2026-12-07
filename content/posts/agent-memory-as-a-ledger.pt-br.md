@@ -88,7 +88,7 @@ Se você for construir algo assim, a disciplina de pagamentos vale quase palavra
 
 ## Onde a memória curada ainda ganha
 
-Nada disso quer dizer que memória curada é um erro. O próprio artigo diz que buscar no log a cada pergunta pode não ser prático, principalmente quando a latência importa. E no HN o autor acrescentou que até o desenho em camadas ainda parece "engenheirado demais" para ele. A memória curada ainda ganha em vários pontos:
+Nada disso quer dizer que memória curada é um erro. O próprio artigo diz que buscar no log a cada pergunta pode não ser prático, principalmente quando a latência importa. E no HN o autor acrescentou que até o desenho em camadas ainda tem "engenharia demais" para o gosto dele. A memória curada ainda ganha em vários pontos:
 
 - **Orçamento de contexto.** A janela de contexto é pequena e cara. Um fato curto e revisado custa poucas palavras. Buscar num log grande custa tempo e tokens a cada pergunta.
 - **Latência.** Num chat com uma pessoa esperando, zero saltos ganha de uma busca. É exatamente por isso que o artigo mantém uma camada L0.
