@@ -77,20 +77,20 @@ final class Registry
 }
 ```
 
-O teste rodou os servidores com **um worker**, para todo request cair no mesmo, e mandou três requests seguidos, como alice, bob e carol:
+O teste rodou os servidores com **um worker**, para todo request cair no mesmo, e mandou três requests seguidos, como `user-1`, `user-2` e `user-3`:
 
 ```text
-PHP-FPM  asked=alice  app_thinks=alice
-PHP-FPM  asked=bob    app_thinks=bob
-PHP-FPM  asked=carol  app_thinks=carol
-Octane   asked=alice  app_thinks=alice
-Octane   asked=bob    app_thinks=alice
-Octane   asked=carol  app_thinks=alice
+PHP-FPM  asked=user-1  app_thinks=user-1
+PHP-FPM  asked=user-2  app_thinks=user-2
+PHP-FPM  asked=user-3  app_thinks=user-3
+Octane   asked=user-1  app_thinks=user-1
+Octane   asked=user-2  app_thinks=user-1
+Octane   asked=user-3  app_thinks=user-1
 ```
 
-No Octane, bob e carol são tratados como alice. Numa aplicação de verdade, é um cliente vendo os dados de outro. O laboratório também contou os requests que cada worker atendeu: no PHP-FPM o contador foi sempre 1, porque cada request começou do zero; no Octane ele foi de 1 a 12 ao longo do teste, o mesmo worker o tempo todo.
+No Octane, `user-2` e `user-3` são tratados como `user-1`. Numa aplicação de verdade, é um cliente vendo os dados de outro. O laboratório também contou os requests que cada worker atendeu: no PHP-FPM o contador foi sempre 1, porque cada request começou do zero; no Octane ele foi de 1 a 12 ao longo do teste, o mesmo worker o tempo todo.
 
-A correção é guardar dado de request **no request**, não na classe. Passe o valor como argumento, leia de `$request` ou use um binding que o Octane reseta entre requests (já, já falo disso).
+A correção é guardar dado de request **no request**, não na classe. Passe o valor como argumento, leia de `$request` ou use um binding que o Octane recria entre requests (já, já falo disso).
 
 ## Armadilha 2: um singleton que segura um request antigo
 
@@ -100,17 +100,17 @@ A segunda armadilha é a que a [documentação do Octane](https://laravel.com/do
 $this->app->singleton(Greeter::class, fn (Application $app) => new Greeter($app['request']));
 ```
 
-O laboratório achou um detalhe aqui que vale conhecer. Quando esse singleton foi criado pela primeira vez **dentro de um request**, ele se comportou bem no Octane: alice, bob e carol receberam cada um o seu nome. Isso acontece porque o Octane dá a cada request uma cópia nova do container (a classe `Worker` clona a aplicação antes de atender), então o que um request resolve é jogado fora no fim.
+O laboratório achou um detalhe aqui que vale conhecer. Quando esse singleton foi criado pela primeira vez **dentro de um request**, ele se comportou bem no Octane: cada um dos três usuários recebeu o próprio id. Isso acontece porque o Octane dá a cada request uma cópia nova do container (a classe `Worker` clona a aplicação antes de atender), então o que um request resolve é jogado fora no fim.
 
 O problema aparece quando o singleton é criado **durante o boot**. Isso acontece quando um service provider usa ele no `boot()`, ou quando alguém coloca ele na lista `warm` do `config/octane.php` para deixar o primeiro request mais rápido. O laboratório fez a segunda opção:
 
 ```text
-Octane   asked=alice  app_thinks=anonymous
-Octane   asked=bob    app_thinks=anonymous
-Octane   asked=carol  app_thinks=anonymous
+Octane   asked=user-1  app_thinks=anonymous
+Octane   asked=user-2  app_thinks=anonymous
+Octane   asked=user-3  app_thinks=anonymous
 ```
 
-O singleton guardou o request que existia quando o worker fez o boot, que não tinha usuário nenhum, e mostrou esse request para todo mundo. No PHP-FPM, o mesmo código devolveu o nome certo todas as vezes.
+O singleton guardou o request que existia quando o worker fez o boot, que não tinha usuário nenhum, e mostrou esse request para todo mundo. No PHP-FPM, o mesmo código devolveu o id certo todas as vezes.
 
 A documentação lista três saídas, e a rota segura do laboratório usou a última:
 

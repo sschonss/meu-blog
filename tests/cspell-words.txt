@@ -76,3 +76,4 @@ ramsey
 Autoloader
 gitleaks
 phpdotenv
+nginx

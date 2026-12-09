@@ -24,7 +24,7 @@ That sounds wasteful, and it is. But it is also very safe: whatever your code le
 
 Octane flips this. It boots Laravel **once per worker**, keeps the app in memory and feeds it one request after another. To do that it needs an application server that can keep PHP running: [FrankenPHP](https://frankenphp.dev/), [Swoole](https://swoole.com/) or [RoadRunner](https://roadrunner.dev/). Laravel Cloud uses FrankenPHP, a PHP server written in Go on top of the Caddy web server, so that is the one the lab used.
 
-![Diagram comparing the two lifecycles. On the PHP-FPM line, each request has three steps: boot, the request itself and clean up, repeated for request 1, 2 and 3; every request pays the boot, but nothing survives it. On the Octane line, there is a single boot followed by requests 1 to 6 and more; below them a bar says that memory and static state stay between requests, and at the end the worker restarts after N requests, set by --max-requests. The boot is paid once, and whatever the code keeps survives too](/images/posts/laravel-octane-in-production-on-cloud/lifecycle-en.svg)
+![Diagram comparing the two life cycles. On the PHP-FPM line, each request has three steps: boot, the request itself and clean up, repeated for request 1, 2 and 3; every request pays the boot, but nothing survives it. On the Octane line, there is a single boot followed by requests 1 to 6 and more; below them a bar says that memory and static state stay between requests, and at the end the worker restarts after N requests, set by --max-requests. The boot is paid once, and whatever the code keeps survives too](/images/posts/laravel-octane-in-production-on-cloud/lifecycle-en.svg)
 
 The store now stays open all day, and nobody waits for the lights to come on. But if a cashier leaves the last receipt on the counter, the next customer will see it.
 
@@ -77,18 +77,18 @@ final class Registry
 }
 ```
 
-The test ran the servers with **one worker** so every request would land on the same one, and sent three requests in a row, as alice, bob and carol:
+The test ran the servers with **one worker** so every request would land on the same one, and sent three requests in a row, as `user-1`, `user-2` and `user-3`:
 
 ```text
-PHP-FPM  asked=alice  app_thinks=alice
-PHP-FPM  asked=bob    app_thinks=bob
-PHP-FPM  asked=carol  app_thinks=carol
-Octane   asked=alice  app_thinks=alice
-Octane   asked=bob    app_thinks=alice
-Octane   asked=carol  app_thinks=alice
+PHP-FPM  asked=user-1  app_thinks=user-1
+PHP-FPM  asked=user-2  app_thinks=user-2
+PHP-FPM  asked=user-3  app_thinks=user-3
+Octane   asked=user-1  app_thinks=user-1
+Octane   asked=user-2  app_thinks=user-1
+Octane   asked=user-3  app_thinks=user-1
 ```
 
-On Octane, bob and carol are treated as alice. In a real app, that is one customer seeing another customer's data. The lab also counted the requests each worker handled: on PHP-FPM the counter was always 1, because each request started from scratch; on Octane it went from 1 to 12 over the test, the same worker the whole time.
+On Octane, `user-2` and `user-3` are treated as `user-1`. In a real app, that is one customer seeing another customer's data. The lab also counted the requests each worker handled: on PHP-FPM the counter was always 1, because each request started from scratch; on Octane it went from 1 to 12 over the test, the same worker the whole time.
 
 The fix is to keep per-request data **in the request**, not in the class. Pass the value as an argument, read it from `$request`, or use a binding that Octane resets between requests (more on that next).
 
@@ -100,17 +100,17 @@ The second trap is the one the [Octane docs](https://laravel.com/docs/octane#dep
 $this->app->singleton(Greeter::class, fn (Application $app) => new Greeter($app['request']));
 ```
 
-The lab found a detail here that is worth knowing. When this singleton was first created **inside a request**, it behaved well on Octane: alice, bob and carol each got their own name. That happens because Octane gives every request a fresh copy of the container (the `Worker` class clones the app before handling it), so whatever a request resolves is thrown away at the end.
+The lab found a detail here that is worth knowing. When this singleton was first created **inside a request**, it behaved well on Octane: each of the three users got their own id back. That happens because Octane gives every request a fresh copy of the container (the `Worker` class clones the app before handling it), so whatever a request resolves is thrown away at the end.
 
 The problem shows up when the singleton is created **during boot**. That happens when a service provider uses it in `boot()`, or when someone adds it to the `warm` list in `config/octane.php` to make the first request faster. The lab did the second one:
 
 ```text
-Octane   asked=alice  app_thinks=anonymous
-Octane   asked=bob    app_thinks=anonymous
-Octane   asked=carol  app_thinks=anonymous
+Octane   asked=user-1  app_thinks=anonymous
+Octane   asked=user-2  app_thinks=anonymous
+Octane   asked=user-3  app_thinks=anonymous
 ```
 
-The singleton kept the request that existed when the worker booted, which had no user at all, and showed it to everybody. On PHP-FPM the same code returned the right name every time.
+The singleton kept the request that existed when the worker booted, which had no user at all, and showed it to everybody. On PHP-FPM the same code returned the right id every time.
 
 The docs list three ways out, and the lab's safe route used the last one:
 
