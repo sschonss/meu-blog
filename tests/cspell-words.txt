@@ -80,3 +80,4 @@ Arjun
 Kumar
 LGPD
 nginx
+laravel
