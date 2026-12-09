@@ -76,3 +76,6 @@ ramsey
 Autoloader
 gitleaks
 phpdotenv
+Arjun
+Kumar
+LGPD
