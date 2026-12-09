@@ -1,6 +1,6 @@
 ---
 title: 'Rastreando exceções de produção no Laravel sem instalar um SDK'
-date: 2026-12-14
+date: 2026-12-10
 description: 'O que o Laravel Cloud já entrega para exceções sem nenhum pacote para instalar, o que um laboratório mostrou e quando o Nightwatch ou um SDK como o Sentry ainda vale a pena.'
 translationKey: laravel-exceptions-without-an-sdk
 tags: ['PHP', 'Observabilidade']

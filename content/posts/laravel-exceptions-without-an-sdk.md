@@ -1,6 +1,6 @@
 ---
 title: 'Tracking production exceptions in Laravel without installing an SDK'
-date: 2026-12-14
+date: 2026-12-10
 description: 'What Laravel Cloud already gives you for exceptions with no package to install, what a lab showed about it, and when Nightwatch or an SDK like Sentry still earns its place.'
 translationKey: laravel-exceptions-without-an-sdk
 tags: ['PHP', 'Observability']
