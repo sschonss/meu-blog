@@ -1,6 +1,6 @@
 ---
 title: 'Laravel Octane in production on Laravel Cloud: what changes when the app stays awake'
-date: 2026-12-11
+date: 2026-12-09
 description: 'Octane makes a Laravel app more than twice as fast by keeping it in memory. A lab shows the three traps that come with it, and how to turn it on and watch it on Laravel Cloud.'
 translationKey: laravel-octane-in-production-on-cloud
 tags: ['PHP', 'Performance']
