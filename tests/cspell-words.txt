@@ -82,3 +82,4 @@ LGPD
 nginx
 laravel
 autoloader
+phpswoole
