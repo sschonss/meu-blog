@@ -7,7 +7,7 @@
 {{- $roles := partial "sessionize-roles.html" . -}}
 {{- $speaker := $data.speaker -}}
 {{- $sessions := $data.sessions | default slice -}}
-{{- $events := $roles.talks -}}
+{{- $events := partial "talk-events.html" . -}}
 {{- $organized := $roles.organized -}}
 {{- $today := time.AsTime (now.Format "2006-01-02") -}}
 
@@ -61,7 +61,7 @@
     <section class="profile-section">
       <h2>{{ i18n "upcomingEvents" }}</h2>
       <ul class="event-list">
-        {{- range . }}{{ partial "event-item.html" (dict "event" . "upcoming" true) }}{{ end }}
+        {{- range . }}{{ if .manual }}{{ partial "manual-event-item.html" (dict "event" . "upcoming" true) }}{{ else }}{{ partial "event-item.html" (dict "event" . "upcoming" true) }}{{ end }}{{ end }}
       </ul>
     </section>
     {{- end }}
@@ -88,7 +88,7 @@
         <div class="event-year">
           <h3>{{ $year }}</h3>
           <ul class="event-list">
-            {{- range $past }}{{ if eq (time.AsTime .eventStartDate).Year $year }}{{ partial "event-item.html" (dict "event" . "upcoming" false) }}{{ end }}{{ end }}
+            {{- range $past }}{{ if eq (time.AsTime .eventStartDate).Year $year }}{{ if .manual }}{{ partial "manual-event-item.html" (dict "event" . "upcoming" false) }}{{ else }}{{ partial "event-item.html" (dict "event" . "upcoming" false) }}{{ end }}{{ end }}{{ end }}
           </ul>
         </div>
       {{- end }}
@@ -135,6 +135,7 @@
   "readAboutIt" (i18n "readAboutIt")
   "series" (i18n "series")
   "organizerIds" (hugo.Data.sessionize_overrides.organizer | default slice)
+  "eventTalk" (i18n "eventTalk")
 -}}
 {{- /* Article links per talk, so the live renderer can keep them. */ -}}
 {{- $related := dict -}}
@@ -149,6 +150,19 @@
 {{- $strings = merge $strings (dict "related" $related) -}}
 {{- /* Slide links per talk (data/talk_slides.yaml), so the live renderer keeps them. */ -}}
 {{- $strings = merge $strings (dict "slides" (hugo.Data.talk_slides | default dict) "slidesLabel" (i18n "slides") "slidesPt" (i18n "slidesPt") "slidesEn" (i18n "slidesEn")) -}}
+{{- /* Manual events (data/sessionize_overrides.yaml), with the article link in
+     this language, so the live renderer can add them back. */ -}}
+{{- $manual := slice -}}
+{{- range hugo.Data.sessionize_overrides.manual_events | default slice -}}
+  {{- $m := . -}}
+  {{- $url := "" -}}{{- $title := "" -}}
+  {{- with .article -}}
+    {{- $k := . -}}
+    {{- range where site.RegularPages "Section" "posts" }}{{ if eq (partial "post-key.html" .) $k }}{{ $url = .RelPermalink }}{{ $title = .Title }}{{ end }}{{ end -}}
+  {{- end -}}
+  {{- $manual = $manual | append (dict "name" $m.name "eventStartDate" $m.eventStartDate "eventEndDate" ($m.eventEndDate | default $m.eventStartDate) "location" ($m.location | default "") "website" $m.website "talk" ($m.talk | default "") "time" ($m.time | default "") "slides" ($m.slides | default "") "articleUrl" $url "articleTitle" $title "manual" true) -}}
+{{- end -}}
+{{- $strings = merge $strings (dict "manualEvents" $manual) -}}
 <script type="application/json" id="talks-strings">{{ $strings | jsonify | safeJS }}</script>
 {{- $js := resources.Get "js/talks.js" | minify | fingerprint }}
 <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>

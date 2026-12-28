@@ -58,6 +58,30 @@
     ]);
   }
 
+  // Manual events (data/sessionize_overrides.yaml), passed by the build.
+  // The card is not one big link, so it can hold the talk title and links
+  // to the slides and the article.
+  function manualEventItem(e, upcoming) {
+    var meta = formatRange(e) + (e.time ? ' · ' + e.time : '') + (location(e) ? ' · ' + location(e) : '');
+    var links = [];
+    if (e.slides) links.push(el('a', { href: e.slides, target: '_blank', rel: 'noopener', text: t.slidesLabel }));
+    if (e.articleUrl) links.push(el('a', { href: e.articleUrl, text: e.articleTitle }));
+    return el('li', { 'class': 'event-item is-manual' + (upcoming ? ' is-upcoming' : ''), 'data-manual-event': '' }, [
+      el('div', { 'class': 'event-card' }, [
+        el('a', { 'class': 'event-main', href: e.website || t.profile, 'aria-label': e.name + ': ' + t.eventSite }, [
+          el('span', { 'class': 'event-name', text: e.name }),
+          el('span', { 'class': 'event-meta' }, [el('time', { datetime: e.eventStartDate, text: meta })])
+        ]),
+        e.talk ? el('span', { 'class': 'event-talk', text: t.eventTalk + ' ' + e.talk }) : null,
+        links.length ? el('div', { 'class': 'talk-related event-links' }, links) : null
+      ])
+    ]);
+  }
+
+  function renderEvent(e, upcoming) {
+    return e.manual ? manualEventItem(e, upcoming) : eventItem(e, upcoming);
+  }
+
   function section(title, children) {
     return el('section', { 'class': 'profile-section' }, [el('h2', { text: title })].concat(children));
   }
@@ -75,6 +99,12 @@
 
   function render(data) {
     var events = (data.events || []).filter(function (e) { return !organizerIds[String(e.id)]; });
+    // Add manual events, unless Sessionize already lists an event with the same name.
+    var names = {};
+    events.forEach(function (e) { names[String(e.name || '').trim().toLowerCase()] = true; });
+    (t.manualEvents || []).forEach(function (e) {
+      if (!names[String(e.name || '').trim().toLowerCase()]) events.push(e);
+    });
     var sessions = data.sessions || [];
     var now = new Date();
     var today = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
@@ -97,7 +127,7 @@
     }
 
     if (upcoming.length) {
-      out.push(section(t.upcomingEvents, [el('ul', { 'class': 'event-list' }, upcoming.map(function (e) { return eventItem(e, true); }))]));
+      out.push(section(t.upcomingEvents, [el('ul', { 'class': 'event-list' }, upcoming.map(function (e) { return renderEvent(e, true); }))]));
     }
 
     if (sessions.length) {
@@ -132,7 +162,7 @@
       out.push(section(t.pastEvents, years.map(function (y) {
         return el('div', { 'class': 'event-year' }, [
           el('h3', { text: String(y) }),
-          el('ul', { 'class': 'event-list' }, past.filter(function (e) { return parse(e.eventStartDate).y === y; }).map(function (e) { return eventItem(e, false); }))
+          el('ul', { 'class': 'event-list' }, past.filter(function (e) { return parse(e.eventStartDate).y === y; }).map(function (e) { return renderEvent(e, false); }))
         ]);
       })));
     }

@@ -1,0 +1,27 @@
+{{- /* An event kept by hand in data/sessionize_overrides.yaml (manual_events),
+     for accepted talks that are not on Sessionize. Unlike event-item.html,
+     the card is not one big link, so it can hold the talk title and links
+     to the slides and the article. Context: dict "event" "upcoming". */ -}}
+{{- $e := .event -}}
+{{- $location := $e.location | default "" -}}
+{{- if and $location (eq site.Language.Lang "pt-br") }}{{ $location = replace $location ", Brazil" ", Brasil" }}{{ end -}}
+{{- $article := false -}}
+{{- with $e.article -}}
+  {{- $k := . -}}
+  {{- range where site.RegularPages "Section" "posts" }}{{ if eq (partial "post-key.html" .) $k }}{{ $article = . }}{{ end }}{{ end -}}
+{{- end -}}
+<li class="event-item is-manual{{ if .upcoming }} is-upcoming{{ end }}" data-manual-event>
+  <div class="event-card">
+    <a class="event-main" href="{{ $e.website }}" aria-label="{{ $e.name }}: {{ i18n "eventSite" }}">
+      <span class="event-name">{{ $e.name }}</span>
+      <span class="event-meta"><time datetime="{{ $e.eventStartDate }}">{{ partial "event-date.html" $e }}</time>{{ with $e.time }} · {{ . }}{{ end }}{{ with $location }} · {{ . }}{{ end }}</span>
+    </a>
+    {{- with $e.talk }}<span class="event-talk">{{ i18n "eventTalk" }} {{ . }}</span>{{ end }}
+    {{- if or $e.slides $article }}
+    <div class="talk-related event-links">
+      {{- with $e.slides }}<a href="{{ . }}" target="_blank" rel="noopener">{{ i18n "slides" }}</a>{{ end }}
+      {{- with $article }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
+    </div>
+    {{- end }}
+  </div>
+</li>

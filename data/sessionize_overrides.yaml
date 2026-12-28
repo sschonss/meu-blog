@@ -5,3 +5,25 @@
 organizer:
   - 1019933 # DevParaná Conference 2026
   - 1019934 # DevParaná Conference 2025
+
+# Accepted talks at events that are not on the Sessionize profile.
+# The daily sync rewrites data/sessionize.json from Sessionize, so these
+# entries live here instead. The talks page adds them to the event list at
+# build time, and assets/js/talks.js adds them again after the live
+# Sessionize refresh. If Sessionize later lists an event with the same
+# name, the manual entry is skipped, so it never shows twice.
+# Fields follow the Sessionize event format, plus:
+#   talk:    title of the talk given at the event
+#   time:    start time, shown after the date
+#   slides:  slides link
+#   article: translationKey of the related article on the blog
+manual_events:
+  - name: Conf42 DevOps 2027
+    eventStartDate: "2027-01-21T00:00:00Z"
+    eventEndDate: "2027-01-21T00:00:00Z"
+    location: Online
+    website: https://www.conf42.com/devops2027
+    talk: "Design for Failure: Building Systems That Expect the Unexpected"
+    time: "17:00 GMT (14:00 BRT)"
+    slides: https://sschonss.github.io/talk-design-for-failure/en/
+    article: design-for-failure
