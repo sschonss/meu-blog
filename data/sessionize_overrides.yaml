@@ -30,3 +30,23 @@ manual_events:
     slides: https://sschonss.github.io/talk-design-for-failure/en/
     article: design-for-failure
     online: true
+
+# Locations for the talks map, for Sessionize events that have no location.
+# Keyed by Sessionize event id, so the daily sync (which rewrites
+# data/sessionize.json) cannot drop them. Used only by the map.
+#   cities: one or more locations, written exactly as in data/talk_locations.yaml.
+#           An event in several cities counts in each of those city dots.
+#   online: brazil          an online event held in Brazil
+#           international   an online, international event
+# Online events share the globe badge on the map.
+event_locations:
+  "1019938": # TLC Share Day 2025 (Tech Leads Club)
+    online: brazil
+  "1019935": # DevParaná na Estrada 2025
+    cities:
+      - "Guarapuava, Brazil"
+      - "Maringá, Brazil"
+      - "Londrina, Brazil"
+  "1019937": # PHP Conference Brasil 2024
+    cities:
+      - "Maringá, Brazil"

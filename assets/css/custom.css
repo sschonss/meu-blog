@@ -473,3 +473,7 @@ html.img-zoom-open { overflow: hidden; }
 .dark .talk-map-upcoming { color: #60a5fa; }
 .talk-map-globe text { font-size: 20px; }
 @media (max-width: 640px) { .talk-map-globe text { font-size: 26px; } }
+.talk-map-scope { color: #94a3b8; }
+.talk-map-scope::before { content: "· "; }
+.talk-map-scope { color: #94a3b8; }
+.talk-map-scope::before { content: "· "; }

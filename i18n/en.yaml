@@ -102,12 +102,14 @@ talkMapCaption: Bigger dots mean more events in that city.
 talkMapEvents:
   one: "{{ .Count }} event"
   other: "{{ .Count }} events"
-talkMapOnline: Online · international
+talkMapOnline: Online
 talkMapUpcoming: upcoming
+talkMapScope_international: international
+talkMapScope_brazil: Brazil
 talkMapIntroOnline:
-  one: Plus {{ .Count }} online, international event.
-  other: Plus {{ .Count }} online, international events.
-talkMapAltOnline: A globe badge in the top right corner marks online, international events.
+  one: Plus {{ .Count }} online event.
+  other: Plus {{ .Count }} online events.
+talkMapAltOnline: A globe badge in the top right corner marks online events.
 talkMapNoCity: Online or no city listed
 books: Books
 booksKicker: BOOKS

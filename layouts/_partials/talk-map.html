@@ -2,9 +2,13 @@
   "Where I've spoken" map for the talks page.
   Input: the past Sessionize events plus the manual events from
   data/sessionize_overrides.yaml, upcoming ones included (filtered by the caller).
-  Manual events marked "online: true" get no city dot: they share one globe
-  badge in the top right corner, outside the Brazil outline, and one entry in
-  the side list ("Online · international").
+  Sessionize events with no location can get one here, from event_locations
+  in data/sessionize_overrides.yaml (keyed by event id): one or more cities,
+  or online (brazil or international).
+  Online events get no city dot: manual events marked "online: true" and
+  events with an "online" override share one globe badge in the top right
+  corner, outside the Brazil outline, and one "Online" entry in the side
+  list, where each event says whether it was in Brazil or international.
   Dots come from data/talk_locations.yaml, matched by the event's Sessionize
   "location" text; the outline is data/brazil_map.json (scripts/build_brazil_map.py).
   Static inline SVG: no tiles, no scripts, no third-party requests.
@@ -19,14 +23,24 @@
 {{- $noPlace := slice -}}
 {{- $online := slice -}}
 {{- $today := time.AsTime (now.Format "2006-01-02") -}}
+{{- $locOverrides := hugo.Data.sessionize_overrides.event_locations | default dict -}}
 {{- range $e := . -}}
-  {{- if $e.online -}}
-    {{- $online = $online | append $e -}}
+  {{- $locs := slice -}}
+  {{- $scope := "" -}}
+  {{- if $e.online }}{{ $scope = "international" }}{{ end -}}
+  {{- with $e.id }}{{ with index $locOverrides (string .) }}
+    {{- with .cities }}{{ $locs = . }}{{ end -}}
+    {{- with .online }}{{ $scope = . }}{{ end -}}
+  {{- end }}{{ end -}}
+  {{- if not $locs }}{{ with $e.location }}{{ $locs = slice . }}{{ end }}{{ end -}}
+  {{- if $scope -}}
+    {{- $online = $online | append (merge $e (dict "onlineScope" $scope)) -}}
   {{- else -}}
-  {{- with $e.location -}}
-    {{- $list := index $byPlace . | default slice -}}
-    {{- $byPlace = merge $byPlace (dict . ($list | append $e)) -}}
-  {{- end -}}
+    {{- range $locs -}}
+      {{- $list := index $byPlace . | default slice -}}
+      {{- $byPlace = merge $byPlace (dict . ($list | append $e)) -}}
+    {{- end -}}
+    {{- if not $locs }}{{ $noPlace = $noPlace | append $e }}{{ end -}}
   {{- end -}}
 {{- end -}}
 {{- $online = sort $online "eventStartDate" "desc" -}}
@@ -46,7 +60,6 @@
   {{- $places = $places | append $entry -}}
 {{- end -}}
 {{- $places = sort (sort $places "name") "count" "desc" -}}
-{{- range . }}{{ if and (not .location) (not .online) }}{{ $noPlace = $noPlace | append . }}{{ end }}{{ end -}}
 {{- $noPlace = sort $noPlace "eventStartDate" "desc" -}}
 
 {{- if or $places $online }}
@@ -105,7 +118,7 @@
         <ul>
           {{- range . }}
           {{- $end := time.AsTime (.eventEndDate | default .eventStartDate) -}}
-          <li>{{ .name }}{{ if ge $end.Unix $today.Unix }} <span class="talk-map-upcoming">{{ i18n "talkMapUpcoming" }} · {{ partial "event-date.html" . }}</span>{{ end }}</li>
+          <li>{{ .name }} <span class="talk-map-scope">{{ i18n (printf "talkMapScope_%s" .onlineScope) }}</span>{{ if ge $end.Unix $today.Unix }} <span class="talk-map-upcoming">{{ i18n "talkMapUpcoming" }} · {{ partial "event-date.html" . }}</span>{{ end }}</li>
           {{- end }}
         </ul>
       </li>
