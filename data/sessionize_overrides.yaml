@@ -5,6 +5,7 @@
 organizer:
   - 1019933 # DevParaná Conference 2026
   - 1019934 # DevParaná Conference 2025
+  - 1019936 # DevParaná na Estrada 2026
 
 # Accepted talks at events that are not on the Sessionize profile.
 # The daily sync rewrites data/sessionize.json from Sessionize, so these
