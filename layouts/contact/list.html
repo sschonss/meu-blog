@@ -2,7 +2,7 @@
 {{ partial "sidebar.html" (dict "context" . "disableSidebar" true) }}{{/* mobile menu (hamburger) */}}
 <div class="profile-page">
   <header class="profile-header"><p class="profile-kicker">{{ if eq site.Language.Lang "pt-br" }}CONTATO{{ else }}CONTACT{{ end }}</p><h1>{{ .Title }}</h1><p>{{ .Description }}</p></header>
-  <section class="profile-section"><h2>{{ if eq site.Language.Lang "pt-br" }}Encontre-me online{{ else }}Find me online{{ end }}</h2><div class="contact-grid">
+  <section class="profile-section"><h2 id="{{ if eq site.Language.Lang "pt-br" }}encontre-me-online{{ else }}find-me-online{{ end }}">{{ if eq site.Language.Lang "pt-br" }}Encontre-me online{{ else }}Find me online{{ end }}</h2><div class="contact-grid">
     <a class="contact-card" href="https://www.linkedin.com/in/luiz-schons/"><span class="contact-label">LinkedIn</span><span>{{ if eq site.Language.Lang "pt-br" }}Perfil profissional e mensagens{{ else }}Professional profile and messages{{ end }}</span><b>↗</b></a>
     <a class="contact-card" href="https://github.com/sschonss"><span class="contact-label">GitHub</span><span>{{ if eq site.Language.Lang "pt-br" }}Código e projetos open source{{ else }}Code and open-source projects{{ end }}</span><b>↗</b></a>
     <a class="contact-card" href="{{ "index.xml" | relLangURL }}"><span class="contact-label">RSS</span><span>{{ if eq site.Language.Lang "pt-br" }}Assine os novos artigos{{ else }}Subscribe to new articles{{ end }}</span><b>↗</b></a>
