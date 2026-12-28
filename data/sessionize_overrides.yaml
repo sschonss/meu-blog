@@ -5,3 +5,48 @@
 organizer:
   - 1019933 # DevParaná Conference 2026
   - 1019934 # DevParaná Conference 2025
+
+# Accepted talks at events that are not on the Sessionize profile.
+# The daily sync rewrites data/sessionize.json from Sessionize, so these
+# entries live here instead. The talks page adds them to the event list at
+# build time, and assets/js/talks.js adds them again after the live
+# Sessionize refresh. If Sessionize later lists an event with the same
+# name, the manual entry is skipped, so it never shows twice.
+# Fields follow the Sessionize event format, plus:
+#   talk:    title of the talk given at the event
+#   time:    start time, shown after the date
+#   slides:  slides link
+#   article: translationKey of the related article on the blog
+#   online:  true puts the event on the talks map as "Online · international"
+#            (a globe badge), instead of a city dot
+manual_events:
+  - name: Conf42 DevOps 2027
+    eventStartDate: "2027-01-21T00:00:00Z"
+    eventEndDate: "2027-01-21T00:00:00Z"
+    location: Online
+    website: https://www.conf42.com/devops2027
+    talk: "Design for Failure: Building Systems That Expect the Unexpected"
+    time: "17:00 GMT (14:00 BRT)"
+    slides: https://sschonss.github.io/talk-design-for-failure/en/
+    article: design-for-failure
+    online: true
+
+# Locations for the talks map, for Sessionize events that have no location.
+# Keyed by Sessionize event id, so the daily sync (which rewrites
+# data/sessionize.json) cannot drop them. Used only by the map.
+#   cities: one or more locations, written exactly as in data/talk_locations.yaml.
+#           An event in several cities counts in each of those city dots.
+#   online: brazil          an online event held in Brazil
+#           international   an online, international event
+# Online events share the globe badge on the map.
+event_locations:
+  "1019938": # TLC Share Day 2025 (Tech Leads Club)
+    online: brazil
+  "1019935": # DevParaná na Estrada 2025
+    cities:
+      - "Guarapuava, Brazil"
+      - "Maringá, Brazil"
+      - "Londrina, Brazil"
+  "1019937": # PHP Conference Brasil 2024
+    cities:
+      - "Maringá, Brazil"

@@ -1,6 +1,14 @@
 {{- /*
   "Where I've spoken" map for the talks page.
-  Input: the past Sessionize events (already filtered by the caller).
+  Input: the past Sessionize events plus the manual events from
+  data/sessionize_overrides.yaml, upcoming ones included (filtered by the caller).
+  Sessionize events with no location can get one here, from event_locations
+  in data/sessionize_overrides.yaml (keyed by event id): one or more cities,
+  or online (brazil or international).
+  Online events get no city dot: manual events marked "online: true" and
+  events with an "online" override share one globe badge in the top right
+  corner, outside the Brazil outline, and one "Online" entry in the side
+  list, where each event says whether it was in Brazil or international.
   Dots come from data/talk_locations.yaml, matched by the event's Sessionize
   "location" text; the outline is data/brazil_map.json (scripts/build_brazil_map.py).
   Static inline SVG: no tiles, no scripts, no third-party requests.
@@ -13,12 +21,29 @@
 {{- /* Group events by location: one entry per city, in the order of the most events. */ -}}
 {{- $byPlace := dict -}}
 {{- $noPlace := slice -}}
+{{- $online := slice -}}
+{{- $today := time.AsTime (now.Format "2006-01-02") -}}
+{{- $locOverrides := hugo.Data.sessionize_overrides.event_locations | default dict -}}
 {{- range $e := . -}}
-  {{- with $e.location -}}
-    {{- $list := index $byPlace . | default slice -}}
-    {{- $byPlace = merge $byPlace (dict . ($list | append $e)) -}}
+  {{- $locs := slice -}}
+  {{- $scope := "" -}}
+  {{- if $e.online }}{{ $scope = "international" }}{{ end -}}
+  {{- with $e.id }}{{ with index $locOverrides (string .) }}
+    {{- with .cities }}{{ $locs = . }}{{ end -}}
+    {{- with .online }}{{ $scope = . }}{{ end -}}
+  {{- end }}{{ end -}}
+  {{- if not $locs }}{{ with $e.location }}{{ $locs = slice . }}{{ end }}{{ end -}}
+  {{- if $scope -}}
+    {{- $online = $online | append (merge $e (dict "onlineScope" $scope)) -}}
+  {{- else -}}
+    {{- range $locs -}}
+      {{- $list := index $byPlace . | default slice -}}
+      {{- $byPlace = merge $byPlace (dict . ($list | append $e)) -}}
+    {{- end -}}
+    {{- if not $locs }}{{ $noPlace = $noPlace | append $e }}{{ end -}}
   {{- end -}}
 {{- end -}}
+{{- $online = sort $online "eventStartDate" "desc" -}}
 {{- $places := slice -}}
 {{- range $loc, $evs := $byPlace -}}
   {{- $info := index $known $loc -}}
@@ -35,17 +60,16 @@
   {{- $places = $places | append $entry -}}
 {{- end -}}
 {{- $places = sort (sort $places "name") "count" "desc" -}}
-{{- range . }}{{ if not .location }}{{ $noPlace = $noPlace | append . }}{{ end }}{{ end -}}
 {{- $noPlace = sort $noPlace "eventStartDate" "desc" -}}
 
-{{- with $places }}
+{{- if or $places $online }}
 <section class="profile-section talk-map" aria-labelledby="talk-map-title">
   <h2 id="talk-map-title">{{ i18n "talkMapTitle" }}</h2>
-  <p class="talk-map-intro">{{ i18n "talkMapIntro" (dict "Count" (len $places)) }}</p>
+  <p class="talk-map-intro">{{ i18n "talkMapIntro" (dict "Count" (len $places)) }}{{ with $online }} {{ i18n "talkMapIntroOnline" (dict "Count" (len $online)) }}{{ end }}</p>
   <div class="talk-map-body">
     <figure class="talk-map-figure">
       <svg viewBox="0 0 {{ $map.width }} {{ $map.height }}" role="img" aria-labelledby="talk-map-svg-title" focusable="false">
-        <title id="talk-map-svg-title">{{ i18n "talkMapAlt" }}</title>
+        <title id="talk-map-svg-title">{{ i18n "talkMapAlt" }}{{ with $online }} {{ i18n "talkMapAltOnline" }}{{ end }}</title>
         <g class="talk-map-states">
           {{- range $map.states }}<path d="{{ .d }}"><title>{{ .name }}</title></path>{{ end -}}
         </g>
@@ -61,6 +85,19 @@
           </g>
           {{- end }}{{ end }}
         </g>
+        {{- with $online }}
+        {{- /* Globe badge in the empty top right corner, outside the outline. */ -}}
+        <g class="talk-map-dot talk-map-globe" data-city="{{ i18n "talkMapOnline" }}">
+          <title>{{ i18n "talkMapOnline" }}: {{ i18n "talkMapEvents" (len $online) }}</title>
+          <circle class="talk-map-halo" cx="712" cy="62" r="21"/>
+          <circle cx="712" cy="62" r="14"/>
+          <g class="talk-map-globe-lines">
+            <ellipse cx="712" cy="62" rx="6.5" ry="14"/>
+            <path d="M698 62h28M700.5 55h23M700.5 69h23"/>
+          </g>
+          <text x="762" y="108" text-anchor="end">{{ i18n "talkMapOnline" }}</text>
+        </g>
+        {{- end }}
       </svg>
       <figcaption>{{ i18n "talkMapCaption" }}</figcaption>
     </figure>
@@ -71,6 +108,18 @@
         <span class="talk-map-count">{{ i18n "talkMapEvents" .count }}</span>
         <ul>
           {{- range .events }}<li>{{ .name }}</li>{{ end }}
+        </ul>
+      </li>
+      {{- end }}
+      {{- with $online }}
+      <li class="talk-map-online">
+        <span class="talk-map-city">{{ i18n "talkMapOnline" }}</span>
+        <span class="talk-map-count">{{ i18n "talkMapEvents" (len $online) }}</span>
+        <ul>
+          {{- range . }}
+          {{- $end := time.AsTime (.eventEndDate | default .eventStartDate) -}}
+          <li>{{ .name }} <span class="talk-map-scope">{{ i18n (printf "talkMapScope_%s" .onlineScope) }}</span>{{ if ge $end.Unix $today.Unix }} <span class="talk-map-upcoming">{{ i18n "talkMapUpcoming" }} · {{ partial "event-date.html" . }}</span>{{ end }}</li>
+          {{- end }}
         </ul>
       </li>
       {{- end }}

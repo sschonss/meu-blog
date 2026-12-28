@@ -458,3 +458,22 @@ html.img-zoom-open { overflow: hidden; }
 .dark .book-link { border-color: #1e3a8a; color: #93c5fd; }
 .dark .book-link:hover, .dark .book-link:focus-visible { background: #172554; }
 @media (max-width: 640px) { .book-grid { grid-template-columns: 1fr; } .book-card { padding: 1.1rem; } }
+
+/* Manual events on the talks page (data/sessionize_overrides.yaml): the card
+   holds the event link plus the talk title and links to slides and article. */
+.event-item.is-manual .event-card { border-radius: .6rem; display: flex; flex-direction: column; gap: .2rem; margin: 0 -.75rem; padding: .7rem .75rem; }
+.event-item.is-manual .event-card > a.event-main { margin: 0; padding: 0; border: 0; background: none; }
+.event-item.is-manual.is-upcoming .event-card { background: #f8fafc; border: 1px solid #e5e7eb; margin: 0 0 .75rem; padding: 1rem 1.2rem; }
+.event-item.is-manual .event-talk { color: #334155; font-size: .9rem; margin-top: .2rem; }
+.event-item.is-manual .event-links { border-top: 0; margin-top: .4rem; padding-top: 0; }
+/* Globe badge for online, international events on the talks map. */
+.talk-map-globe-lines { fill: none; stroke: #fff; stroke-width: 1.6; }
+.dark .talk-map-globe-lines { stroke: #0f172a; }
+.talk-map-upcoming { color: #2563eb; font-weight: 600; }
+.dark .talk-map-upcoming { color: #60a5fa; }
+.talk-map-globe text { font-size: 20px; }
+@media (max-width: 640px) { .talk-map-globe text { font-size: 26px; } }
+.talk-map-scope { color: #94a3b8; }
+.talk-map-scope::before { content: "· "; }
+.talk-map-scope { color: #94a3b8; }
+.talk-map-scope::before { content: "· "; }

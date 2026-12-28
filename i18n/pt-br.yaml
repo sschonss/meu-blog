@@ -27,6 +27,7 @@ statCities: cidades
 upcomingEvents: Próximos e em andamento
 pastEvents: Eventos em que palestrei
 organizedRole: Organizador
+eventTalk: "Palestra:"
 eventSite: Site do evento
 throughoutYear: "Ao longo de {{ .Year }}"
 abstractsNote: Os resumos das palestras estão publicados em inglês no Sessionize.
@@ -101,6 +102,14 @@ talkMapCaption: Pontos maiores indicam mais eventos na cidade.
 talkMapEvents:
   one: "{{ .Count }} evento"
   other: "{{ .Count }} eventos"
+talkMapOnline: Online
+talkMapUpcoming: em breve
+talkMapScope_international: internacional
+talkMapScope_brazil: Brasil
+talkMapIntroOnline:
+  one: Mais {{ .Count }} evento online.
+  other: Mais {{ .Count }} eventos online.
+talkMapAltOnline: Um globo no canto superior direito marca os eventos online.
 talkMapNoCity: Online ou sem cidade informada
 books: Livros
 booksKicker: LIVROS

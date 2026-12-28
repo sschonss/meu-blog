@@ -1,0 +1,16 @@
+{{- /* Events for the talks page: the Sessionize talks (organizer-only events
+     removed, see sessionize-roles.html) plus the manual events from
+     data/sessionize_overrides.yaml. A manual event whose name is already on
+     Sessionize is skipped. Manual events carry "manual" = true. */ -}}
+{{- $events := slice -}}
+{{- $names := dict -}}
+{{- range (partial "sessionize-roles.html" .).talks -}}
+  {{- $events = $events | append . -}}
+  {{- $names = merge $names (dict (lower (trim .name " ")) true) -}}
+{{- end -}}
+{{- range hugo.Data.sessionize_overrides.manual_events | default slice -}}
+  {{- if not (index $names (lower (trim .name " "))) -}}
+    {{- $events = $events | append (merge . (dict "manual" true)) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $events -}}
