@@ -109,7 +109,11 @@
   {{- end }}
 
   {{- /* Built from the talks above; the live refresh in talks.js leaves it alone. */ -}}
-  {{ partial "talk-map.html" $past }}
+  {{- /* Past events, plus manual events (data/sessionize_overrides.yaml), even
+       when upcoming. Other upcoming Sessionize events stay off the map. */ -}}
+  {{- $mapEvents := $past -}}
+  {{- range $events }}{{ if and .manual (ge (time.AsTime (.eventEndDate | default .eventStartDate)).Unix $today.Unix) }}{{ $mapEvents = $mapEvents | append . }}{{ end }}{{ end -}}
+  {{ partial "talk-map.html" $mapEvents }}
 
   {{- with site.Params.feedback }}{{ if .form }}
   <p class="talk-feedback-cta">{{ i18n "feedbackCta" }} <a href="{{ "feedback/" | relLangURL }}">{{ i18n "feedbackCtaLink" }} →</a></p>

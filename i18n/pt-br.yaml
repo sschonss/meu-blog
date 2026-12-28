@@ -102,6 +102,12 @@ talkMapCaption: Pontos maiores indicam mais eventos na cidade.
 talkMapEvents:
   one: "{{ .Count }} evento"
   other: "{{ .Count }} eventos"
+talkMapOnline: Online · internacional
+talkMapUpcoming: em breve
+talkMapIntroOnline:
+  one: Mais {{ .Count }} evento online internacional.
+  other: Mais {{ .Count }} eventos online internacionais.
+talkMapAltOnline: Um globo no canto superior direito marca os eventos online internacionais.
 talkMapNoCity: Online ou sem cidade informada
 books: Livros
 booksKicker: LIVROS

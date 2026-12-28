@@ -17,6 +17,8 @@ organizer:
 #   time:    start time, shown after the date
 #   slides:  slides link
 #   article: translationKey of the related article on the blog
+#   online:  true puts the event on the talks map as "Online · international"
+#            (a globe badge), instead of a city dot
 manual_events:
   - name: Conf42 DevOps 2027
     eventStartDate: "2027-01-21T00:00:00Z"
@@ -27,3 +29,4 @@ manual_events:
     time: "17:00 GMT (14:00 BRT)"
     slides: https://sschonss.github.io/talk-design-for-failure/en/
     article: design-for-failure
+    online: true
