@@ -50,3 +50,12 @@ event_locations:
   "1019937": # PHP Conference Brasil 2024
     cities:
       - "Maringá, Brazil"
+
+# Website overrides for Sessionize events, keyed by Sessionize event id.
+# The daily sync rewrites data/sessionize.json, and the talks page refreshes
+# itself from the live Sessionize API in the browser, so a link fixed only in
+# data/sessionize.json would come back. scripts/sync_sessionize.py applies
+# these when it writes the file, and the layouts and assets/js/talks.js apply
+# them again when they show an event.
+event_websites:
+  "1019927": https://phpeste.com.br/ # PHPeste 2025: phppiaui.com.br no longer works

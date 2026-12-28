@@ -35,10 +35,36 @@ def organizer_ids(path):
     return ids
 
 
-def apply_overrides(profile, skip):
+def website_overrides(path):
+    """Read the event_websites map (event id: URL) from the overrides file."""
+    sites = {}
+    in_map = False
+    if not os.path.exists(path):
+        return sites
+    with open(path, encoding="utf-8") as file:
+        for line in file:
+            text = line.split("#", 1)[0].strip()
+            if not text:
+                continue
+            if text == "event_websites:":
+                in_map = True
+                continue
+            if in_map and ":" in text and not text.startswith("-"):
+                key, url = text.split(":", 1)
+                sites[int(key.strip().strip('"'))] = url.strip()
+                continue
+            in_map = False
+    return sites
+
+
+def apply_overrides(profile, skip, sites=None):
     events = profile.get("events") or []
     profile["events"] = [event for event in events if event.get("id") not in skip]
     profile["organized"] = [event for event in events if event.get("id") in skip]
+    for group in ("events", "organized"):
+        for event in profile[group]:
+            if event.get("id") in (sites or {}):
+                event["website"] = sites[event["id"]]
     return profile
 
 
@@ -47,7 +73,7 @@ def main():
     with urllib.request.urlopen(request, timeout=30) as response:
         profile = json.load(response)
 
-    apply_overrides(profile, organizer_ids(OVERRIDES))
+    apply_overrides(profile, organizer_ids(OVERRIDES), website_overrides(OVERRIDES))
 
     os.makedirs(os.path.dirname(OUTPUT) or ".", exist_ok=True)
     with open(OUTPUT, "w", encoding="utf-8") as file:

@@ -7,27 +7,34 @@
 */ -}}
 {{- $skip := hugo.Data.sessionize_overrides.organizer | default slice -}}
 {{- $data := hugo.Data.sessionize | default dict -}}
+{{- $sites := hugo.Data.sessionize_overrides.event_websites | default dict -}}
+{{- $fix := dict -}}
+{{- range $id, $url := $sites }}{{ $fix = merge $fix (dict (printf "%d" (int $id)) $url) }}{{ end -}}
 {{- $talks := slice -}}
 {{- $organized := slice -}}
 {{- $seen := dict -}}
 {{- range $data.organized -}}
+  {{- $ev := . -}}
   {{- $key := printf "%d" (int .id) -}}
+  {{- with index $fix $key }}{{ $ev = merge $ev (dict "website" .) }}{{ end -}}
   {{- if not (index $seen $key) -}}
     {{- $seen = merge $seen (dict $key true) -}}
-    {{- $organized = $organized | append . -}}
+    {{- $organized = $organized | append $ev -}}
   {{- end -}}
 {{- end -}}
 {{- range $data.events -}}
+  {{- $ev := . -}}
   {{- $key := printf "%d" (int .id) -}}
+  {{- with index $fix $key }}{{ $ev = merge $ev (dict "website" .) }}{{ end -}}
   {{- $isOrg := false -}}
   {{- range $skip }}{{ if eq (printf "%d" (int .)) $key }}{{ $isOrg = true }}{{ end }}{{ end -}}
   {{- if $isOrg -}}
     {{- if not (index $seen $key) -}}
       {{- $seen = merge $seen (dict $key true) -}}
-      {{- $organized = $organized | append . -}}
+      {{- $organized = $organized | append $ev -}}
     {{- end -}}
   {{- else -}}
-    {{- $talks = $talks | append . -}}
+    {{- $talks = $talks | append $ev -}}
   {{- end -}}
 {{- end -}}
 {{- return (dict "talks" $talks "organized" $organized) -}}

@@ -99,6 +99,13 @@
 
   function render(data) {
     var events = (data.events || []).filter(function (e) { return !organizerIds[String(e.id)]; });
+    // Website overrides (data/sessionize_overrides.yaml): the live API still
+    // returns the old link, so replace it here too.
+    var websites = t.eventWebsites || {};
+    events = events.map(function (e) {
+      var url = websites[String(e.id)];
+      return url ? Object.assign({}, e, { website: url }) : e;
+    });
     // Add manual events, unless Sessionize already lists an event with the same name.
     var names = {};
     events.forEach(function (e) { names[String(e.name || '').trim().toLowerCase()] = true; });

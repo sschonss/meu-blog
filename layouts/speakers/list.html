@@ -139,6 +139,7 @@
   "readAboutIt" (i18n "readAboutIt")
   "series" (i18n "series")
   "organizerIds" (hugo.Data.sessionize_overrides.organizer | default slice)
+  "eventWebsites" (hugo.Data.sessionize_overrides.event_websites | default dict)
   "eventTalk" (i18n "eventTalk")
 -}}
 {{- /* Article links per talk, so the live renderer can keep them. */ -}}
