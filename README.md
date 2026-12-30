@@ -104,7 +104,7 @@ A **bio** do topo não vem do Sessionize. Ela fica em `content/speakers/_index.m
 
 A página `/feedback/` (`/pt-br/feedback/`) recebe avaliações das palestras: palestra, evento, nota de 1 a 5 e dois campos de texto. Não tem login, e as respostas vão para um Google Form ("Avaliação de palestras", na minha conta do Google), então só eu vejo. O formulário do blog manda direto para o Google Form, e os ids ficam em `[params.feedback]` no `hugo.toml`. Se o `form` ficar vazio, a página mostra "em breve".
 
-Um link com `?t=<id da sessão>&e=<id do evento>` já deixa a palestra e o evento escolhidos, por exemplo `https://luizschons.com/pt-br/feedback/?t=187694&e=1019926`. É esse link que vai no QR code do último slide. Os ids estão em `data/sessionize.json`. Se uma pergunta do Google Form mudar, os números `entry` mudam também: pegue os novos num link pré-preenchido do formulário.
+Um link com `?t=<id da sessão>&e=<id do evento>` já deixa a palestra e o evento escolhidos, por exemplo `https://luizschons.com/pt-br/feedback/?t=187694&e=1019926`. É esse link que vai no QR code do último slide. Os ids estão em `data/sessionize.json`. Eventos de `manual_events` em `data/sessionize_overrides.yaml` que têm `id` também aparecem no formulário, mesmo antes da data, por exemplo `https://luizschons.com/feedback/?t=187694&e=conf42-devops-2027`. Se uma pergunta do Google Form mudar, os números `entry` mudam também: pegue os novos num link pré-preenchido do formulário.
 
 ## SEO e prévias de link
 
