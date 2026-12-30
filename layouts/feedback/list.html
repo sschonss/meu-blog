@@ -16,6 +16,28 @@
 {{- range (partial "sessionize-roles.html" .).talks -}}
   {{- if le (time.AsTime .eventStartDate).Unix $limit.Unix }}{{ $events = $events | append . }}{{ end -}}
 {{- end -}}
+{{- /* Manual events with an id are listed right away, future ones included,
+     so their QR code works before and on the day of the event. If Sessionize
+     already lists the same event, show it once and accept both ids. */ -}}
+{{- range hugo.Data.sessionize_overrides.manual_events | default slice -}}
+  {{- if .id -}}
+    {{- $manual := . -}}
+    {{- $duplicate := false -}}
+    {{- $merged := slice -}}
+    {{- range $events -}}
+      {{- if eq (lower (trim .name " ")) (lower (trim $manual.name " ")) -}}
+        {{- $duplicate = true -}}
+        {{- $merged = $merged | append (merge (dict "manualId" (string $manual.id)) .) -}}
+      {{- else -}}
+        {{- $merged = $merged | append . -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $events = $merged -}}
+    {{- if not $duplicate -}}
+      {{- $events = $events | append (dict "id" (string $manual.id) "name" $manual.name "eventStartDate" $manual.eventStartDate "manual" true) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
 {{- $events = sort $events "eventStartDate" "desc" -}}
 
 <div class="profile-page feedback-page">
@@ -53,7 +75,7 @@
         <span>{{ i18n "feedbackEvent" }}</span>
         <select name="event">
           <option value="">{{ i18n "feedbackChoose" }}</option>
-          {{- range $events }}<option value="{{ .name }}" data-id="{{ int .id }}">{{ .name }}</option>{{ end }}
+          {{- range $events }}<option value="{{ .name }}" data-id="{{ if .manual }}{{ .id }}{{ else }}{{ int .id }}{{ end }}"{{ with .manualId }} data-manual-id="{{ . }}"{{ end }}>{{ .name }}</option>{{ end }}
           <option value="Other">{{ i18n "feedbackOther" }}</option>
         </select>
       </label>

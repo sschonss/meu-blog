@@ -14,6 +14,8 @@ organizer:
 # Sessionize refresh. If Sessionize later lists an event with the same
 # name, the manual entry is skipped, so it never shows twice.
 # Fields follow the Sessionize event format, plus:
+#   id:      stable id, unique among events; the feedback form lists the event
+#            (future ones included) and preselects it with ?e=<id>
 #   talk:    title of the talk given at the event
 #   time:    start time, shown after the date
 #   slides:  slides link
@@ -21,7 +23,8 @@ organizer:
 #   online:  true puts the event on the talks map as "Online · international"
 #            (a globe badge), instead of a city dot
 manual_events:
-  - name: Conf42 DevOps 2027
+  - id: conf42-devops-2027
+    name: Conf42 DevOps 2027
     eventStartDate: "2027-01-21T00:00:00Z"
     eventEndDate: "2027-01-21T00:00:00Z"
     location: Online

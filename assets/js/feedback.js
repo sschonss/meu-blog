@@ -16,7 +16,7 @@
   function preselect(select, id) {
     if (!id) return;
     Array.prototype.forEach.call(select.options, function (option) {
-      if (option.getAttribute('data-id') === id) select.value = option.value;
+      if (option.getAttribute('data-id') === id || option.getAttribute('data-manual-id') === id) select.value = option.value;
     });
   }
   preselect(form.elements.talk, params.get('t'));
